@@ -105,6 +105,8 @@ async def togif_prefix(ctx: commands.Context, *, text: str = ""):
 
 
 @bot.tree.command(name="togif", description="Конвертировать изображение в GIF")
+@app_commands.allowed_installs(guilds=True, users=True)
+@app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
 @app_commands.describe(
     attachment="Прикреплённая картинка",
     url="Ссылка на картинку или ссылка на сообщение с картинкой",
@@ -139,6 +141,8 @@ async def togif_slash(
 
 
 @bot.tree.context_menu(name="Convert to GIF")
+@app_commands.allowed_installs(guilds=True, users=True)
+@app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
 async def togif_context_menu(interaction: discord.Interaction, message: discord.Message):
     """
     Контекстное меню сообщения (ПКМ по сообщению -> Apps -> Convert to GIF).
