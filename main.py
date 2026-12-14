@@ -89,11 +89,11 @@ async def togif_prefix(ctx: commands.Context, *, text: str = ""):
     filename_hint = text.replace(url, "", 1).strip() if url else text.strip()
 
     async with ctx.typing(), aiohttp.ClientSession() as session:
-        async def respond(error, file):
-            if error:
-                await ctx.reply(error, mention_author=False)
+        async def respond(text_or_error, file):
+            if file is None:
+                await ctx.reply(text_or_error, mention_author=False)
             else:
-                await ctx.reply(file=file, mention_author=False)
+                await ctx.reply(content=text_or_error, file=file, mention_author=False)
 
         await togif.run_conversion(
             bot, session, respond,
@@ -125,11 +125,11 @@ async def togif_slash(
     log.info(f"Команда /togif вызвана: {context}")
     await interaction.response.defer(thinking=True)
     async with aiohttp.ClientSession() as session:
-        async def respond(error, file):
-            if error:
-                await interaction.followup.send(error)
+        async def respond(text_or_error, file):
+            if file is None:
+                await interaction.followup.send(text_or_error)
             else:
-                await interaction.followup.send(file=file)
+                await interaction.followup.send(content=text_or_error, file=file)
 
         await togif.run_conversion(
             bot, session, respond,
@@ -157,11 +157,11 @@ async def togif_context_menu(interaction: discord.Interaction, message: discord.
     log.info(f"Контекстная команда Convert to GIF вызвана: {context}")
     await interaction.response.defer(thinking=True)
     async with aiohttp.ClientSession() as session:
-        async def respond(error, file):
-            if error:
-                await interaction.followup.send(error)
+        async def respond(text_or_error, file):
+            if file is None:
+                await interaction.followup.send(text_or_error)
             else:
-                await interaction.followup.send(file=file)
+                await interaction.followup.send(content=text_or_error, file=file)
 
         await togif.run_conversion(bot, session, respond, message=message, context=context)
 
@@ -191,11 +191,11 @@ async def on_message(message: discord.Message):
         filename_hint = text.replace(url, "", 1).strip() if url else text.strip()
 
         async with message.channel.typing(), aiohttp.ClientSession() as session:
-            async def respond(error, file):
-                if error:
-                    await message.reply(error, mention_author=False)
+            async def respond(text_or_error, file):
+                if file is None:
+                    await message.reply(text_or_error, mention_author=False)
                 else:
-                    await message.reply(file=file, mention_author=False)
+                    await message.reply(content=text_or_error, file=file, mention_author=False)
 
             await togif.run_conversion(
                 bot, session, respond,

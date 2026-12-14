@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import io
 import logging
+import random
 import re
 import time
 
@@ -45,6 +46,36 @@ MENTION_RE_TEMPLATE = r"<@!?{0}>"
 ALPHA_THRESHOLD = 128
 MAX_SLUG_LENGTH = 60
 DEFAULT_FILENAME = "converted"
+
+UNNAMED_ROAST_WORDS = (
+    "бездарь",
+    "лентяй",
+    "балбес",
+    "раздолбай",
+    "тупица",
+    "халтурщик",
+    "копуша",
+    "соня",
+    "прохвост",
+    "гандон",
+    "чмоня",
+    "хуй",
+)
+
+UNNAMED_GIF_PHRASES = (
+    "Мог бы и название придумать, {roast}",
+    "Так сложно назвать гифку?",
+    "Тебе должно быть стыдно за неназванную гифку!",
+    "А вот твой дед назвал бы гифку.",
+    "Даже гитлер не такой жестокий к называнию гифок",
+)
+
+
+def pick_unnamed_gif_note() -> str:
+    template = random.choice(UNNAMED_GIF_PHRASES)
+    if "{roast}" in template:
+        return template.format(roast=random.choice(UNNAMED_ROAST_WORDS))
+    return template
 
 
 class ImageNotFound(Exception):
@@ -343,9 +374,11 @@ async def run_conversion(
         await respond(str(e), None)
         return
 
+    has_explicit_filename = bool(filename_hint and filename_hint.strip())
+
     # 1. Явно указанное название -> slug
     final_filename = ""
-    if filename_hint:
+    if has_explicit_filename:
         final_filename = make_slug(filename_hint)
 
     # 2. Название не дали (или после слага ничего не осталось) - пробуем OCR
@@ -365,5 +398,9 @@ async def run_conversion(
         await respond(f"Не получилось сконвертировать изображение: {e}", None)
         return
 
-    log.info(f"Успешно отправляю результат [{context}] как {final_filename}.gif")
-    await respond(None, discord.File(gif_buffer, filename=f"{final_filename}.gif"))
+    note = None if has_explicit_filename else pick_unnamed_gif_note()
+    log.info(
+        f"Успешно отправляю результат [{context}] как {final_filename}.gif"
+        + (f" с подписью: {note!r}" if note else "")
+    )
+    await respond(note, discord.File(gif_buffer, filename=f"{final_filename}.gif"))
